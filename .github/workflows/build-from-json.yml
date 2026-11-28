@@ -1,4 +1,4 @@
-name: Build Resume PDF
+name: Build Resume or Flowchart PDF
 
 on:
   workflow_dispatch:
@@ -7,6 +7,14 @@ on:
         description: PDF file name (without .pdf)
         required: true
         type: string
+      document_type:
+        description: Document to compile
+        required: false
+        type: choice
+        options:
+          - resume
+          - flowchart
+        default: resume
 
 jobs:
   build:
@@ -25,20 +33,26 @@ jobs:
             exit 1
           fi
 
-      - name: Compile resume
+      - name: Compile document
         uses: xu-cheng/latex-action@v3
         with:
-          root_file: tex/modifiable-about.tex
+          root_file: ${{ inputs.document_type == 'flowchart' && 'tex/flowchart-modifiable.tex' || 'tex/modifiable-about.tex' }}
           work_in_root_file_dir: true
           latexmk_use_xelatex: true
 
-      - name: Publish and archive resume
+      - name: Publish and archive document
         env:
           PDF_NAME: ${{ inputs.pdf_name }}
+          DOCUMENT_TYPE: ${{ inputs.document_type }}
         run: |
+          if [[ "$DOCUMENT_TYPE" == "flowchart" ]]; then
+            SOURCE_FILE="tex/flowchart-modifiable.tex"
+          else
+            SOURCE_FILE="tex/modifiable-about.tex"
+          fi
           mkdir -p docs/pdfs "output/${PDF_NAME}"
-          cp tex/modifiable-about.pdf "output/${PDF_NAME}/${PDF_NAME}.pdf"
-          cp tex/modifiable-about.tex "output/${PDF_NAME}/${PDF_NAME}.tex"
+          cp "${SOURCE_FILE%.tex}.pdf" "output/${PDF_NAME}/${PDF_NAME}.pdf"
+          cp "$SOURCE_FILE" "output/${PDF_NAME}/${PDF_NAME}.tex"
           cp "output/${PDF_NAME}/${PDF_NAME}.pdf" "docs/pdfs/${PDF_NAME}.pdf"
 
       - name: Update published PDF catalog
@@ -63,14 +77,14 @@ jobs:
           )
           PY
 
-      - name: Commit resume files
+      - name: Commit generated files
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: Update resume PDF and source
-          file_pattern: docs/pdfs/*.pdf docs/pdfs.json output/*/*.pdf output/*/*.tex
+          commit_message: Update generated PDF and source
+          file_pattern: docs/pdfs/*.pdf docs/pdfs.json output/*/*.pdf output/*/*.tex tex/flowchart-modifiable.tex
 
-      - name: Upload resume artifact
+      - name: Upload generated artifact
         uses: actions/upload-artifact@v4
         with:
-          name: resume-${{ inputs.pdf_name }}
+          name: document-${{ inputs.pdf_name }}
           path: output/${{ inputs.pdf_name }}/

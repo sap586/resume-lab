@@ -1,0 +1,97 @@
+\documentclass[tikz,border=10pt]{standalone}
+
+\usepackage{fontspec}
+\setmainfont{Inter}
+
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta}
+
+\tikzset{
+    process/.style={rectangle,rounded corners=4pt,draw=blue!60,fill=blue!10,thick,minimum width=5.5cm,minimum height=1cm,align=center},
+    decision/.style={diamond,aspect=2,draw=orange!80!black,fill=orange!15,thick,align=center},
+    line/.style={-{Stealth[length=3mm]},thick}
+}
+
+\begin{document}
+
+\begin{tikzpicture}[node distance=1.8cm]
+
+\node[process] (loadProduct) {Load Product is clicked};
+\node[process, below=of loadProduct] (answer) {AI Agent Answers};
+\node[process, below=of answer] (service) {
+Identify Service Needed\\
+Oil Change, Tires, Brakes,\\
+Check Engine Light, Inspection,\\
+Battery, AC, Noise, Other
+};
+\node[process, below=of service] (info) {
+Collect Customer Information\\
+Name\\
+Phone Number
+};
+\node[decision, below=2cm of info] (urgent) {
+Emergency or\\
+Safety Related?
+};
+\node[process, below left=2cm and 3.5cm of urgent] (priority) {
+Priority Queue\\
+or Immediate Attention
+};
+\node[process, below right=2cm and 3.5cm of urgent] (calendar) {
+Check Shop\\
+Availability
+};
+\node[decision, below=2cm of calendar] (available) {
+Appointment\\
+Available?
+};
+\node[process, below left=2cm and 3.5cm of available] (alternate) {
+Offer Waitlist\\
+or Alternate Dates
+};
+\node[process, below right=2cm and 3.5cm of available] (timeslot) {
+Offer Available\\
+Appointment Slots
+};
+\node[process, below=3cm of available] (confirm) {
+Confirm Appointment
+};
+\node[process, below=of confirm] (sms) {
+Send SMS Confirmation
+};
+\node[process, below=of sms] (vehicle) {
+Customer Completes\\
+Vehicle Information Online\\
+VIN\\
+Mileage\\
+License Plate\\
+Photos\\
+Additional Notes
+};
+\node[process, below=of vehicle] (review) {
+Shop Reviews Information\\
+Before Appointment
+};
+\node[process, below=of review] (visit) {
+Vehicle Arrives\\
+For Appointment
+};
+
+\draw[line] (loadProduct) -- (answer);
+\draw[line] (answer) -- (service);
+\draw[line] (service) -- (info);
+\draw[line] (info) -- (urgent);
+\draw[line] (urgent) -- node[above left]{Yes} (priority);
+\draw[line] (urgent) -- node[above right]{No} (calendar);
+\draw[line] (calendar) -- (available);
+\draw[line] (available) -- node[above left]{No} (alternate);
+\draw[line] (available) -- node[above right]{Yes} (timeslot);
+\draw[line] (alternate) |- (confirm);
+\draw[line] (timeslot) |- (confirm);
+\draw[line] (priority) |- (confirm);
+\draw[line] (confirm) -- (sms);
+\draw[line] (sms) -- (vehicle);
+\draw[line] (vehicle) -- (review);
+\draw[line] (review) -- (visit);
+
+\end{tikzpicture}
+\end{document}
