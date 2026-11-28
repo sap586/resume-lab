@@ -27,7 +27,7 @@
                         </button>
                     </div>
                     <button id="cancelConnectionButton" class="cancel-connection-button" type="button" hidden>Cancel connection</button>
-                    <p class="canvas-instructions">Drag steps to arrange them; drag empty space to pan. The canvas expands as needed. Use the wheel to zoom.</p>
+                    <p class="canvas-instructions">Drag steps to arrange them; drag empty space to pan; right-click empty space to add a step. The canvas expands as needed. Use the wheel to zoom.</p>
                     <output id="zoomLevel" class="zoom-level" aria-label="Canvas zoom">100%</output>
                 </div>
                 <div id="flowchartViewport" class="flowchart-viewport" aria-label="Flow chart canvas" tabindex="0">
@@ -61,7 +61,7 @@
             </details>
 
             <button id="compileButton" type="submit" disabled>Compile PDF</button>
-            <p id="status" role="status" aria-live="polite">Loading saved flow chart...</p>
+            <p id="status" role="status" aria-live="polite">Add a process or decision step to begin.</p>
         </form>
 
         <section id="pdf-downloads" aria-labelledby="pdf-downloads-heading">

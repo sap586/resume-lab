@@ -34,6 +34,7 @@ a{color:#14695f}
 .add-node-button{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;font:32px/1 Georgia,serif}
 .node-type-menu{position:absolute;z-index:5;top:56px;left:14px;display:grid;gap:8px;width:min(100%,310px);padding:10px;border:1px solid #aab8b3;border-radius:4px;background:#fff;box-shadow:0 8px 22px rgba(37,42,42,.16)}
 .node-type-menu[hidden]{display:none}
+.node-type-menu.is-context-menu{position:fixed;top:0;left:0;width:min(310px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow-y:auto}
 .node-type-option{display:flex;align-items:center;gap:14px;width:100%;padding:10px;color:#252a2a;background:#fff;border:1px solid transparent;text-align:left}
 .node-type-option:hover:not(:disabled){color:#252a2a;background:#f1f5f3;border-color:#aab8b3}
 .node-type-option small{display:block;margin-top:3px;color:#485b57;font-size:13px;font-weight:normal}

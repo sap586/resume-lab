@@ -33,6 +33,7 @@ let locked = false;
 let saving = false;
 let pendingConnection = null;
 let pendingPointer = null;
+let pendingAddPosition = null;
 let nodeElements = new Map();
 let zoom = 1;
 let canvasWidth = 1800;
@@ -88,85 +89,12 @@ async function githubRequest(url, token, options = {}) {
     return response.status === 204 ? null : response.json();
 }
 
-function parseFlowchart(source) {
-    const match = source.match(statePattern);
-    if (!match) throw new Error('Flowchart state markers are missing from the TeX file.');
-
-    let state;
-    try {
-        state = JSON.parse(match[2].replace(/^\s*%\s?/, ''));
-    } catch {
-        throw new Error('Saved flowchart data is not valid JSON.');
-    }
-    if (!state || !Array.isArray(state.nodes)) {
-        throw new Error('Saved flowchart data has an invalid format.');
-    }
-    if (state.nodes.some(node => !node || typeof node !== 'object')) {
-        throw new Error('Saved flowchart contains an invalid step.');
-    }
-    const nodeIds = new Set(state.nodes.map(node => node.id));
-    if (nodeIds.size !== state.nodes.length) {
-        throw new Error('Saved flowchart contains duplicate step identifiers.');
-    }
-    for (const node of state.nodes) {
-        if (!Number.isInteger(node.id) || node.id < 1 || !['process', 'decision'].includes(node.type) ||
-            typeof node.text !== 'string' ||
-            (node.type === 'process' && node.next !== null && !Number.isInteger(node.next)) ||
-            (node.type === 'decision' &&
-                (node.yes !== null && !Number.isInteger(node.yes) ||
-                 node.no !== null && !Number.isInteger(node.no))) ||
-            (node.x !== undefined && !Number.isFinite(node.x)) ||
-            (node.y !== undefined && !Number.isFinite(node.y))) {
-            throw new Error('Saved flowchart contains an invalid step.');
-        }
-        const targets = node.type === 'process' ? [node.next] : [node.yes, node.no];
-        if (targets.some(target => target !== null && (!nodeIds.has(target) || target === node.id))) {
-            throw new Error('Saved flowchart contains an invalid connection.');
-        }
-    }
-    return {
-        nodes: state.nodes.map((node, index) => {
-            const position = defaultPosition(index);
-            return {
-                ...node,
-                x: Number.isFinite(node.x) ? node.x : position.x,
-                y: Number.isFinite(node.y) ? node.y : position.y
-            };
-        }),
-        nextId: Number.isInteger(state.nextId)
-            ? Math.max(state.nextId, ...state.nodes.map(node => node.id + 1), 1)
-            : Math.max(...state.nodes.map(node => node.id + 1), 1)
-    };
-}
-
-async function loadSource() {
-    if (location.protocol === 'file:') {
-        throw new Error(localServerHelp);
-    }
-    if (['localhost', '127.0.0.1'].includes(location.hostname)) {
-        const response = await fetch('../tex/flowchart-modifiable.tex');
-        if (!response.ok) throw new Error(`Could not read the local TeX file (${response.status}).`);
-        return response.text();
-    }
-    const file = await githubRequest(
-        `https://api.github.com/repos/${repo}/contents/${sourcePath}?ref=main`,
-        tokenField.value.trim()
-    );
-    return decodeContent(file.content);
-}
-
-async function loadFlowchart() {
-    try {
-        flowchart = parseFlowchart(await loadSource());
-        loaded = true;
-        renderNodes();
-        updateActions();
-        setStatus(flowchart.nodes.length
-            ? 'Saved flow chart loaded. Add or edit steps, then finish to lock it.'
-            : 'Add a process or decision step to begin.');
-    } catch (error) {
-        setStatus(`Could not load the flow chart: ${error.message}`);
-    }
+function initializeFlowchart() {
+    flowchart = { nodes: [], nextId: 1 };
+    loaded = true;
+    renderNodes();
+    updateActions();
+    setStatus('Add a process or decision step to begin.');
 }
 
 function defaultPosition(index) {
@@ -259,12 +187,12 @@ function updateCanvasSize() {
     flowchartScaleWrapper.style.height = `${(canvasHeight + canvasPadding * 2) * zoom}px`;
 }
 
-function addNode(type) {
+function addNode(type, position = pendingAddPosition) {
     const id = flowchart.nextId++;
-    const position = defaultPosition(flowchart.nodes.length);
+    const nodePosition = position || defaultPosition(flowchart.nodes.length);
     flowchart.nodes.push(type === 'process'
-        ? { id, type, text: '', x: position.x, y: position.y, next: null }
-        : { id, type, text: '', x: position.x, y: position.y, yes: null, no: null });
+        ? { id, type, text: '', x: nodePosition.x, y: nodePosition.y, next: null }
+        : { id, type, text: '', x: nodePosition.x, y: nodePosition.y, yes: null, no: null });
     locked = false;
     closeNodeTypeMenu();
     renderNodes();
@@ -351,8 +279,8 @@ function enableNodeDragging(element, node, dragHandle) {
 
         const move = moveEvent => {
             if (moveEvent.pointerId !== event.pointerId) return;
-            node.x = Math.max(140, originX + (moveEvent.clientX - startX) / zoom);
-            node.y = Math.max(100, originY + (moveEvent.clientY - startY) / zoom);
+            node.x = Math.max(0, originX + (moveEvent.clientX - startX) / zoom);
+            node.y = Math.max(0, originY + (moveEvent.clientY - startY) / zoom);
             setNodePosition(element, node);
             updateCanvasSize();
             renderConnections();
@@ -568,7 +496,22 @@ function updateActions() {
 
 function closeNodeTypeMenu() {
     nodeTypeMenu.hidden = true;
+    nodeTypeMenu.classList.remove('is-context-menu');
+    nodeTypeMenu.style.removeProperty('left');
+    nodeTypeMenu.style.removeProperty('top');
     addNodeButton.setAttribute('aria-expanded', 'false');
+    pendingAddPosition = null;
+}
+
+function openNodeTypeMenuAt(clientX, clientY) {
+    nodeTypeMenu.classList.add('is-context-menu');
+    nodeTypeMenu.hidden = false;
+    addNodeButton.setAttribute('aria-expanded', 'true');
+    const menuRect = nodeTypeMenu.getBoundingClientRect();
+    const left = Math.max(8, Math.min(clientX, innerWidth - menuRect.width - 8));
+    const top = Math.max(8, Math.min(clientY, innerHeight - menuRect.height - 8));
+    nodeTypeMenu.style.left = `${left}px`;
+    nodeTypeMenu.style.top = `${top}px`;
 }
 
 function createGeneratedBlock() {
@@ -649,9 +592,16 @@ function updatePdfSelection() {
 }
 
 addNodeButton.addEventListener('click', () => {
-    const open = nodeTypeMenu.hidden;
-    nodeTypeMenu.hidden = !open;
-    addNodeButton.setAttribute('aria-expanded', String(open));
+    if (!nodeTypeMenu.hidden) {
+        closeNodeTypeMenu();
+        return;
+    }
+    pendingAddPosition = null;
+    nodeTypeMenu.classList.remove('is-context-menu');
+    nodeTypeMenu.style.removeProperty('left');
+    nodeTypeMenu.style.removeProperty('top');
+    nodeTypeMenu.hidden = false;
+    addNodeButton.setAttribute('aria-expanded', 'true');
 });
 
 cancelConnectionButton.addEventListener('click', cancelPendingConnection);
@@ -692,6 +642,19 @@ flowchartViewport.addEventListener('pointerdown', event => {
     document.addEventListener('pointermove', move);
     document.addEventListener('pointerup', stop);
     document.addEventListener('pointercancel', stop);
+});
+
+flowchartViewport.addEventListener('contextmenu', event => {
+    if (!loaded || locked || event.target.closest('.flowchart-node')) return;
+    if (![flowchartCanvas, nodesList, connectionsSvg].includes(event.target)) return;
+
+    event.preventDefault();
+    const canvasRect = flowchartCanvas.getBoundingClientRect();
+    pendingAddPosition = {
+        x: Math.max(0, (event.clientX - canvasRect.left) / zoom),
+        y: Math.max(0, (event.clientY - canvasRect.top) / zoom)
+    };
+    openNodeTypeMenuAt(event.clientX, event.clientY);
 });
 
 flowchartViewport.addEventListener('wheel', event => {
@@ -753,10 +716,6 @@ downloadSelected.addEventListener('click', () => {
     downloadStatus.textContent = `Started ${selected.length} download${selected.length === 1 ? '' : 's'}.`;
 });
 
-tokenField.addEventListener('change', () => {
-    if (!loaded && tokenField.value.trim()) loadFlowchart();
-});
-
 form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!locked) {
@@ -816,5 +775,5 @@ form.addEventListener('submit', async event => {
 updateCanvasSize();
 flowchartViewport.scrollLeft = canvasPadding * zoom;
 flowchartViewport.scrollTop = canvasPadding * zoom;
-loadFlowchart();
+initializeFlowchart();
 loadAvailablePdfs();
