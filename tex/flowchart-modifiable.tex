@@ -16,12 +16,32 @@
 
 \begin{tikzpicture}
 % FLOWCHART_STATE_START
-% {"nodes":[],"nextId":1}
+% {"nodes":[{"id":1,"type":"process","text":"start","x":480,"y":160,"next":3},{"id":2,"type":"process","text":"stop","x":405.33648170011804,"y":2050.1062573789845,"next":null},{"id":3,"type":"decision","text":"pass","x":631.4285714285713,"y":594.2857142857141,"yes":4,"no":5},{"id":4,"type":"process","text":"place","x":140,"y":1317.1428571428569,"next":2},{"id":5,"type":"process","text":"reject","x":1060,"y":1305.7142857142858,"next":2}],"nextId":6}
 % FLOWCHART_STATE_END
 
 % GENERATED_NODES_START
-\def\FlowNodeIds{}
-\def\FlowEdgeList{}
+\def\FlowNodeIds{1,2,3,4,5}
+\expandafter\def\csname FlowNodeType1\endcsname{process}
+\expandafter\def\csname FlowNodeX1\endcsname{9.60}
+\expandafter\def\csname FlowNodeY1\endcsname{-3.20}
+\expandafter\def\csname FlowNodeText1\endcsname{start}
+\expandafter\def\csname FlowNodeType2\endcsname{process}
+\expandafter\def\csname FlowNodeX2\endcsname{8.11}
+\expandafter\def\csname FlowNodeY2\endcsname{-41.00}
+\expandafter\def\csname FlowNodeText2\endcsname{stop}
+\expandafter\def\csname FlowNodeType3\endcsname{decision}
+\expandafter\def\csname FlowNodeX3\endcsname{12.63}
+\expandafter\def\csname FlowNodeY3\endcsname{-11.89}
+\expandafter\def\csname FlowNodeText3\endcsname{pass}
+\expandafter\def\csname FlowNodeType4\endcsname{process}
+\expandafter\def\csname FlowNodeX4\endcsname{2.80}
+\expandafter\def\csname FlowNodeY4\endcsname{-26.34}
+\expandafter\def\csname FlowNodeText4\endcsname{place}
+\expandafter\def\csname FlowNodeType5\endcsname{process}
+\expandafter\def\csname FlowNodeX5\endcsname{21.20}
+\expandafter\def\csname FlowNodeY5\endcsname{-26.11}
+\expandafter\def\csname FlowNodeText5\endcsname{reject}
+\def\FlowEdgeList{1/next/3,2/next/none,3/Yes/4,3/No/5,4/next/2,5/next/2}
 % GENERATED_NODES_END
 
 \foreach \nodeId in \FlowNodeIds {
