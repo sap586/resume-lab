@@ -1,0 +1,83 @@
+\documentclass[tikz,border=10pt]{standalone}
+
+\usepackage{fontspec}
+\usepackage{ifthen}
+\setmainfont{Inter}
+
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta}
+
+\tikzset{
+    process/.style={rectangle,rounded corners=4pt,draw=blue!60,fill=blue!10,thick,minimum width=5.5cm,minimum height=1cm,text width=5.3cm,align=center},
+    decision/.style={diamond,aspect=2,draw=orange!80!black,fill=orange!15,thick,text width=3.4cm,align=center,inner sep=2pt},
+    line/.style={-{Stealth[length=3mm]},thick}
+}
+
+\begin{document}
+
+\begin{tikzpicture}
+% FLOWCHART_STATE_START
+% {"nodes":[{"id":1,"type":"process","text":"S","x":900,"y":176,"next":2},{"id":2,"type":"process","text":"C","x":900,"y":448,"next":3},{"id":3,"type":"process","text":"s","x":900,"y":720,"next":4},{"id":4,"type":"decision","text":"1","x":900,"y":1026,"yes":5,"no":6},{"id":5,"type":"process","text":"2","x":675,"y":1332,"next":7},{"id":6,"type":"process","text":"3","x":1125,"y":1332,"next":7},{"id":7,"type":"decision","text":"55","x":900,"y":1638,"yes":8,"no":9},{"id":8,"type":"process","text":"66","x":675,"y":1944,"next":10},{"id":9,"type":"process","text":"77","x":1125,"y":1944,"next":10},{"id":10,"type":"process","text":"88","x":900,"y":2216,"next":null}],"nextId":11}
+% FLOWCHART_STATE_END
+
+% GENERATED_NODES_START
+\def\FlowNodeIds{1,2,3,4,5,6,7,8,9,10}
+\expandafter\def\csname FlowNodeType1\endcsname{process}
+\expandafter\def\csname FlowNodeX1\endcsname{18.00}
+\expandafter\def\csname FlowNodeY1\endcsname{-3.52}
+\expandafter\def\csname FlowNodeText1\endcsname{S}
+\expandafter\def\csname FlowNodeType2\endcsname{process}
+\expandafter\def\csname FlowNodeX2\endcsname{18.00}
+\expandafter\def\csname FlowNodeY2\endcsname{-8.96}
+\expandafter\def\csname FlowNodeText2\endcsname{C}
+\expandafter\def\csname FlowNodeType3\endcsname{process}
+\expandafter\def\csname FlowNodeX3\endcsname{18.00}
+\expandafter\def\csname FlowNodeY3\endcsname{-14.40}
+\expandafter\def\csname FlowNodeText3\endcsname{s}
+\expandafter\def\csname FlowNodeType4\endcsname{decision}
+\expandafter\def\csname FlowNodeX4\endcsname{18.00}
+\expandafter\def\csname FlowNodeY4\endcsname{-20.52}
+\expandafter\def\csname FlowNodeText4\endcsname{1}
+\expandafter\def\csname FlowNodeType5\endcsname{process}
+\expandafter\def\csname FlowNodeX5\endcsname{13.50}
+\expandafter\def\csname FlowNodeY5\endcsname{-26.64}
+\expandafter\def\csname FlowNodeText5\endcsname{2}
+\expandafter\def\csname FlowNodeType6\endcsname{process}
+\expandafter\def\csname FlowNodeX6\endcsname{22.50}
+\expandafter\def\csname FlowNodeY6\endcsname{-26.64}
+\expandafter\def\csname FlowNodeText6\endcsname{3}
+\expandafter\def\csname FlowNodeType7\endcsname{decision}
+\expandafter\def\csname FlowNodeX7\endcsname{18.00}
+\expandafter\def\csname FlowNodeY7\endcsname{-32.76}
+\expandafter\def\csname FlowNodeText7\endcsname{55}
+\expandafter\def\csname FlowNodeType8\endcsname{process}
+\expandafter\def\csname FlowNodeX8\endcsname{13.50}
+\expandafter\def\csname FlowNodeY8\endcsname{-38.88}
+\expandafter\def\csname FlowNodeText8\endcsname{66}
+\expandafter\def\csname FlowNodeType9\endcsname{process}
+\expandafter\def\csname FlowNodeX9\endcsname{22.50}
+\expandafter\def\csname FlowNodeY9\endcsname{-38.88}
+\expandafter\def\csname FlowNodeText9\endcsname{77}
+\expandafter\def\csname FlowNodeType10\endcsname{process}
+\expandafter\def\csname FlowNodeX10\endcsname{18.00}
+\expandafter\def\csname FlowNodeY10\endcsname{-44.32}
+\expandafter\def\csname FlowNodeText10\endcsname{88}
+\def\FlowEdgeList{1/next/2,2/next/3,3/next/4,4/Yes/5,4/No/6,5/next/7,6/next/7,7/Yes/8,7/No/9,8/next/10,9/next/10,10/next/none}
+% GENERATED_NODES_END
+
+\foreach \nodeId in \FlowNodeIds {
+    \expandafter\let\expandafter\flowNodeType\csname FlowNodeType\nodeId\endcsname
+    \node[\flowNodeType] (n\nodeId) at
+        (\csname FlowNodeX\nodeId\endcsname cm,\csname FlowNodeY\nodeId\endcsname cm)
+        {\csname FlowNodeText\nodeId\endcsname};
+}
+
+\foreach \from/\branch/\target in \FlowEdgeList {
+    \ifthenelse{\equal{\target}{none}}{}{
+        \ifthenelse{\equal{\branch}{next}}
+            {\draw[line] (n\from) -- (n\target);}
+            {\draw[line] (n\from) -- node[font=\small,fill=white,inner sep=1pt]{\branch} (n\target);}
+    }
+}
+
+\end{tikzpicture}
+\end{document}
