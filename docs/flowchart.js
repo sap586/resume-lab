@@ -488,6 +488,108 @@ function validateFlowchart() {
     return '';
 }
 
+function arrangeFlowchart() {
+    const nodes = flowchart.nodes;
+    const nodesById = new Map(nodes.map(node => [node.id, node]));
+    const incoming = new Map(nodes.map(node => [node.id, []]));
+    const outgoing = node => (node.type === 'process'
+        ? [['next', node.next]]
+        : [['yes', node.yes], ['no', node.no]])
+        .filter(([, targetId]) => nodesById.has(targetId));
+
+    for (const node of nodes) {
+        for (const [outlet, targetId] of outgoing(node)) {
+            incoming.get(targetId).push({ node, outlet });
+        }
+    }
+
+    const ranks = new Map(nodes.map(node => [node.id, 0]));
+    const inDegree = new Map(nodes.map(node => [node.id, incoming.get(node.id).length]));
+    const ready = nodes.filter(node => inDegree.get(node.id) === 0);
+    const orderedNodes = [];
+
+    for (let readyIndex = 0; readyIndex < ready.length; readyIndex += 1) {
+        const node = ready[readyIndex];
+        orderedNodes.push(node);
+        for (const [, targetId] of outgoing(node)) {
+            ranks.set(targetId, Math.max(ranks.get(targetId), ranks.get(node.id) + 1));
+            inDegree.set(targetId, inDegree.get(targetId) - 1);
+            if (inDegree.get(targetId) === 0) ready.push(nodesById.get(targetId));
+        }
+    }
+
+    if (orderedNodes.length !== nodes.length) {
+        const visited = new Set();
+        const queue = [];
+        orderedNodes.length = 0;
+        let queueIndex = 0;
+        const addRoot = (node, rank) => {
+            if (visited.has(node.id)) return;
+            visited.add(node.id);
+            ranks.set(node.id, rank);
+            queue.push(node);
+        };
+
+        for (const node of nodes) {
+            if (incoming.get(node.id).length === 0) addRoot(node, 0);
+        }
+        while (orderedNodes.length < nodes.length) {
+            while (queueIndex < queue.length) {
+                const node = queue[queueIndex];
+                queueIndex += 1;
+                orderedNodes.push(node);
+                for (const [, targetId] of outgoing(node)) {
+                    if (!visited.has(targetId)) addRoot(nodesById.get(targetId), ranks.get(node.id) + 1);
+                }
+            }
+            if (orderedNodes.length < nodes.length) {
+                addRoot(nodes.find(node => !visited.has(node.id)), 0);
+            }
+        }
+    }
+
+    const layers = [];
+    for (const node of orderedNodes) {
+        const rank = ranks.get(node.id);
+        if (!layers[rank]) layers[rank] = [];
+        layers[rank].push(node);
+    }
+
+    const originalOrder = new Map(nodes.map((node, index) => [node.id, index]));
+    const horizontalPositions = new Map();
+    const branchBias = { yes: -0.35, no: 0.35, next: 0 };
+    layers.forEach((layer, rank) => {
+        const score = node => {
+            const parents = incoming.get(node.id)
+                .filter(parent => ranks.get(parent.node.id) < rank);
+            if (!parents.length) return originalOrder.get(node.id);
+            return parents.reduce((total, parent) =>
+                total + horizontalPositions.get(parent.node.id) + branchBias[parent.outlet], 0) / parents.length;
+        };
+        layer.sort((first, second) =>
+            score(first) - score(second) || originalOrder.get(first.id) - originalOrder.get(second.id));
+        layer.forEach((node, index) =>
+            horizontalPositions.set(node.id, index - (layer.length - 1) / 2));
+    });
+
+    const horizontalGap = 180;
+    const widestLayer = layers.reduce((widest, layer) => Math.max(widest, layer.length), 0);
+    const centerX = Math.max(900, ((widestLayer - 1) * (270 + horizontalGap)) / 2 + 135);
+    let nextY = 120;
+    for (const layer of layers) {
+        const rowHeight = layer.reduce((height, node) => {
+            const shape = nodeElements.get(node.id)?.querySelector('.flowchart-shape');
+            return Math.max(height, shape?.offsetHeight || (node.type === 'decision' ? 180 : 112));
+        }, 0);
+        const centerY = nextY + rowHeight / 2;
+        layer.forEach((node, index) => {
+            node.x = centerX + (index - (layer.length - 1) / 2) * (270 + horizontalGap);
+            node.y = centerY;
+        });
+        nextY += rowHeight + 160;
+    }
+}
+
 function updateActions() {
     finishButton.disabled = !loaded;
     finishButton.textContent = locked ? 'Edit flow chart' : 'Finish / Done';
@@ -686,10 +788,11 @@ finishButton.addEventListener('click', () => {
         setStatus(validationMessage);
         return;
     }
+    arrangeFlowchart();
     locked = true;
     renderNodes();
     updateActions();
-    setStatus('Flow chart locked. Compile the PDF when you are ready.');
+    setStatus('Flow chart arranged and locked. Your step text is unchanged. Compile the PDF when you are ready.');
 });
 
 selectAllPdfs.addEventListener('change', () => {
