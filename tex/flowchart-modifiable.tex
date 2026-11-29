@@ -16,54 +16,52 @@
 
 \begin{tikzpicture}
 % FLOWCHART_STATE_START
-% {"nodes":[{"id":1,"type":"process","text":"Open window","x":802.0615570256813,"y":118.09509372675409,"next":2},{"id":2,"type":"process","text":"add board\n • user can select \"+\" tool an create rectangle on editable (paint style) area to create board.\n•X and Y are noted from when the user releases the mouse and board is done drawing. edit should be possible also.\n•The board center (0,0) is at the bottom-left corner of the board (not center)\n","x":794.7307267652428,"y":593.1328946031795,"next":3},{"id":3,"type":"process","text":"Add circuits\n•let user add circuits, in the same way, get x,y location of the circuit and x,y, size of the circuit.\n•we have to maintain the dynamic list (like linkedlist or something to accomodate all circuits.","x":799.9976783926996,"y":1157.8754829250233,"next":4},{"id":4,"type":"process","text":"Add Placements:\n•placements can be on board or on the circuits.\nIf on the board, X,Y location has to be provided by the user (they should be within the board location limit - physically on the board). If on the circuit, the circuit X,Y location can be utilized as the placement circuit.\n•another list to maintain dynamically, the board can have 1,4,6 or 10 placements.","x":803.5703221688999,"y":1649.9479976922726,"next":5},{"id":5,"type":"process","text":"compile\n•make sure all locations are good, inside the board, etc.","x":822.9576418659277,"y":2042.5412215570866,"next":6},{"id":6,"type":"process","text":"If everything is done, user can download the product, i will let you choose the extension json, xml or whatever you prefer.","x":835.0747166765702,"y":2263.0719831107785,"next":7},{"id":7,"type":"process","text":"Ready to run","x":862.9439887410477,"y":2513.8954316910763,"next":null},{"id":8,"type":"process","text":"There is a bottom section where user can upload the file that was downloaded, will contain all board data and it will bring up the entire board data.","x":251.03171080360588,"y":2265.495398072907,"next":null}],"nextId":9}
+% {"nodes":[{"id":1,"type":"process","text":"S","x":900,"y":176,"next":2},{"id":2,"type":"process","text":"C","x":900,"y":448,"next":3},{"id":3,"type":"process","text":"s","x":900,"y":720,"next":4},{"id":4,"type":"decision","text":"1","x":900,"y":1026,"yes":5,"no":6},{"id":5,"type":"process","text":"2","x":675,"y":1332,"next":7},{"id":6,"type":"process","text":"3","x":1125,"y":1332,"next":7},{"id":7,"type":"decision","text":"55","x":900,"y":1638,"yes":8,"no":9},{"id":8,"type":"process","text":"66","x":675,"y":1944,"next":10},{"id":9,"type":"process","text":"77","x":1125,"y":1944,"next":10},{"id":10,"type":"process","text":"88","x":900,"y":2216,"next":null}],"nextId":11}
 % FLOWCHART_STATE_END
 
 % GENERATED_NODES_START
-\def\FlowNodeIds{1,2,3,4,5,6,7,8}
+\def\FlowNodeIds{1,2,3,4,5,6,7,8,9,10}
 \expandafter\def\csname FlowNodeType1\endcsname{process}
-\expandafter\def\csname FlowNodeX1\endcsname{16.04}
-\expandafter\def\csname FlowNodeY1\endcsname{-2.36}
-\expandafter\def\csname FlowNodeText1\endcsname{Open window}
+\expandafter\def\csname FlowNodeX1\endcsname{18.00}
+\expandafter\def\csname FlowNodeY1\endcsname{-3.52}
+\expandafter\def\csname FlowNodeText1\endcsname{S}
 \expandafter\def\csname FlowNodeType2\endcsname{process}
-\expandafter\def\csname FlowNodeX2\endcsname{15.89}
-\expandafter\def\csname FlowNodeY2\endcsname{-11.86}
-\expandafter\def\csname FlowNodeText2\endcsname{add board\\
-\textbullet\ user can select "+" tool an create rectangle on editable (paint style) area to create board.\\
-\textbullet\ X and Y are noted from when the user releases the mouse and board is done drawing. edit should be possible also.\\
-\textbullet\ The board center (0,0) is at the bottom-left corner of the board (not center)\\
-}
+\expandafter\def\csname FlowNodeX2\endcsname{18.00}
+\expandafter\def\csname FlowNodeY2\endcsname{-8.96}
+\expandafter\def\csname FlowNodeText2\endcsname{C}
 \expandafter\def\csname FlowNodeType3\endcsname{process}
-\expandafter\def\csname FlowNodeX3\endcsname{16.00}
-\expandafter\def\csname FlowNodeY3\endcsname{-23.16}
-\expandafter\def\csname FlowNodeText3\endcsname{Add circuits\\
-\textbullet\ let user add circuits, in the same way, get x,y location of the circuit and x,y, size of the circuit.\\
-\textbullet\ we have to maintain the dynamic list (like linkedlist or something to accomodate all circuits.}
-\expandafter\def\csname FlowNodeType4\endcsname{process}
-\expandafter\def\csname FlowNodeX4\endcsname{16.07}
-\expandafter\def\csname FlowNodeY4\endcsname{-33.00}
-\expandafter\def\csname FlowNodeText4\endcsname{Add Placements:\\
-\textbullet\ placements can be on board or on the circuits.\\
-If on the board, X,Y location has to be provided by the user (they should be within the board location limit - physically on the board). If on the circuit, the circuit X,Y location can be utilized as the placement circuit.\\
-\textbullet\ another list to maintain dynamically, the board can have 1,4,6 or 10 placements.}
+\expandafter\def\csname FlowNodeX3\endcsname{18.00}
+\expandafter\def\csname FlowNodeY3\endcsname{-14.40}
+\expandafter\def\csname FlowNodeText3\endcsname{s}
+\expandafter\def\csname FlowNodeType4\endcsname{decision}
+\expandafter\def\csname FlowNodeX4\endcsname{18.00}
+\expandafter\def\csname FlowNodeY4\endcsname{-20.52}
+\expandafter\def\csname FlowNodeText4\endcsname{1}
 \expandafter\def\csname FlowNodeType5\endcsname{process}
-\expandafter\def\csname FlowNodeX5\endcsname{16.46}
-\expandafter\def\csname FlowNodeY5\endcsname{-40.85}
-\expandafter\def\csname FlowNodeText5\endcsname{compile\\
-\textbullet\ make sure all locations are good, inside the board, etc.}
+\expandafter\def\csname FlowNodeX5\endcsname{13.50}
+\expandafter\def\csname FlowNodeY5\endcsname{-26.64}
+\expandafter\def\csname FlowNodeText5\endcsname{2}
 \expandafter\def\csname FlowNodeType6\endcsname{process}
-\expandafter\def\csname FlowNodeX6\endcsname{16.70}
-\expandafter\def\csname FlowNodeY6\endcsname{-45.26}
-\expandafter\def\csname FlowNodeText6\endcsname{If everything is done, user can download the product, i will let you choose the extension json, xml or whatever you prefer.}
-\expandafter\def\csname FlowNodeType7\endcsname{process}
-\expandafter\def\csname FlowNodeX7\endcsname{17.26}
-\expandafter\def\csname FlowNodeY7\endcsname{-50.28}
-\expandafter\def\csname FlowNodeText7\endcsname{Ready to run}
+\expandafter\def\csname FlowNodeX6\endcsname{22.50}
+\expandafter\def\csname FlowNodeY6\endcsname{-26.64}
+\expandafter\def\csname FlowNodeText6\endcsname{3}
+\expandafter\def\csname FlowNodeType7\endcsname{decision}
+\expandafter\def\csname FlowNodeX7\endcsname{18.00}
+\expandafter\def\csname FlowNodeY7\endcsname{-32.76}
+\expandafter\def\csname FlowNodeText7\endcsname{55}
 \expandafter\def\csname FlowNodeType8\endcsname{process}
-\expandafter\def\csname FlowNodeX8\endcsname{5.02}
-\expandafter\def\csname FlowNodeY8\endcsname{-45.31}
-\expandafter\def\csname FlowNodeText8\endcsname{There is a bottom section where user can upload the file that was downloaded, will contain all board data and it will bring up the entire board data.}
-\def\FlowEdgeList{1/next/2,2/next/3,3/next/4,4/next/5,5/next/6,6/next/7,7/next/none,8/next/none}
+\expandafter\def\csname FlowNodeX8\endcsname{13.50}
+\expandafter\def\csname FlowNodeY8\endcsname{-38.88}
+\expandafter\def\csname FlowNodeText8\endcsname{66}
+\expandafter\def\csname FlowNodeType9\endcsname{process}
+\expandafter\def\csname FlowNodeX9\endcsname{22.50}
+\expandafter\def\csname FlowNodeY9\endcsname{-38.88}
+\expandafter\def\csname FlowNodeText9\endcsname{77}
+\expandafter\def\csname FlowNodeType10\endcsname{process}
+\expandafter\def\csname FlowNodeX10\endcsname{18.00}
+\expandafter\def\csname FlowNodeY10\endcsname{-44.32}
+\expandafter\def\csname FlowNodeText10\endcsname{88}
+\def\FlowEdgeList{1/next/2,2/next/3,3/next/4,4/Yes/5,4/No/6,5/next/7,6/next/7,7/Yes/8,7/No/9,8/next/10,9/next/10,10/next/none}
 % GENERATED_NODES_END
 
 \foreach \nodeId in \FlowNodeIds {
